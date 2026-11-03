@@ -251,6 +251,21 @@ export default class Gpu {
 
         let group = new Adw.PreferencesGroup({ title: _('Header') });
 
+        PrefsUtils.addSwitchRow(
+            { title: _('Show All Monitored GPUs'), tabs: 0 },
+            'gpu-header-all-gpus',
+            group
+        );
+        PrefsUtils.addSwitchRow(
+            {
+                title: _('Separate GPU and VRAM Headers'),
+                subtitle: _('May require a restart.'),
+                tabs: 0,
+            },
+            'gpu-header-split-memory',
+            group
+        );
+
         const orderSection = PrefsUtils.addExpanderRow(
             { title: _('Indicators Order') },
             group,

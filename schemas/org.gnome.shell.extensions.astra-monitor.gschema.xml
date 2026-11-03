@@ -396,6 +396,16 @@
       <summary>GPU Header</summary>
       <description>Show the GPU header</description>
     </key>
+    <key name="gpu-header-all-gpus" type="b">
+      <default>false</default>
+      <summary>GPU Header all GPUs</summary>
+      <description>Show every monitored GPU in the header bars, percentages and tooltip, not only the main GPU</description>
+    </key>
+    <key name="gpu-header-split-memory" type="b">
+      <default>false</default>
+      <summary>GPU Header split memory</summary>
+      <description>Show GPU activity and GPU memory (VRAM) as two separate headers</description>
+    </key>
     <key name="gpu-update" type="d">
       <default>2.0</default>
       <summary>GPU Update Frequency</summary>

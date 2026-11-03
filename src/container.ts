@@ -126,10 +126,13 @@ export default GObject.registerClass(
             }
 
             for(const monitor of monitors) {
-                const header = this.headers.get(monitor);
-                if(!header) continue;
-                this.box.remove_child(header);
-                this.box.insert_child_at_index(header, position++);
+                const keys = monitor === 'gpu' ? ['gpu', 'gpu-memory'] : [monitor];
+                for(const key of keys) {
+                    const header = this.headers.get(key);
+                    if(!header) continue;
+                    this.box.remove_child(header);
+                    this.box.insert_child_at_index(header, position++);
+                }
             }
 
             if(Config.get_string('panel-box') !== 'left') {
@@ -151,9 +154,15 @@ export default GObject.registerClass(
                     continue;
                 }
                 if(monitor === 'gpu') {
-                    const gpuHeader = new GpuHeader();
+                    const split = Config.get_boolean('gpu-header-split-memory');
+                    const gpuHeader = new GpuHeader(split ? 'activity' : 'all');
                     this.addHeaders('gpu', gpuHeader);
                     (Main.panel as any).menuManager.addMenu(gpuHeader.getMenu());
+                    if(split) {
+                        const gpuMemoryHeader = new GpuHeader('memory');
+                        this.addHeaders('gpu-memory', gpuMemoryHeader);
+                        (Main.panel as any).menuManager.addMenu(gpuMemoryHeader.getMenu());
+                    }
                     continue;
                 }
                 if(monitor === 'memory') {
