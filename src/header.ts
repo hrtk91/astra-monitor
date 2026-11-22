@@ -202,8 +202,17 @@ export default GObject.registerClass(
         disableLabelEllipsize() {
             for(const child of this.get_children()) {
                 if(child instanceof St.Label) {
-                    child.clutterText.ellipsize = Pango.EllipsizeMode.NONE;
-                    child.clutterText.lineWrap = false;
+                    const text = child.clutterText;
+                    text.ellipsize = Pango.EllipsizeMode.NONE;
+                    text.lineWrap = false;
+                    // St re-applies the theme's ellipsize on style changes, so keep forcing NONE.
+                    if(!(text as any)._amNoEllipsize) {
+                        (text as any)._amNoEllipsize = true;
+                        text.connect('notify::ellipsize', () => {
+                            if(text.ellipsize !== Pango.EllipsizeMode.NONE)
+                                text.ellipsize = Pango.EllipsizeMode.NONE;
+                        });
+                    }
                 }
             }
         }
