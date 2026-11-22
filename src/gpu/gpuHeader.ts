@@ -202,6 +202,7 @@ export default GObject.registerClass(
                     this.insert_child_at_index(widget, position++);
                 }
             }
+            this.disableLabelEllipsize();
         }
 
         buildIcon() {

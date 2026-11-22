@@ -23,6 +23,7 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 
 import Signal from './signal.js';
 import Utils from './utils/utils.js';
@@ -189,6 +190,20 @@ export default GObject.registerClass(
                     Utils.timeoutTask(() => {
                         this.update();
                     }, 33);
+                }
+            }
+        }
+
+        /**
+         * Header labels change text at runtime (e.g. '5.27 GB', '12% 0%'): with the
+         * default END ellipsize the panel can keep an old, narrower allocation and
+         * show '5.27…'. Let every text label size to its full text instead.
+         */
+        disableLabelEllipsize() {
+            for(const child of this.get_children()) {
+                if(child instanceof St.Label) {
+                    child.clutterText.ellipsize = Pango.EllipsizeMode.NONE;
+                    child.clutterText.lineWrap = false;
                 }
             }
         }
