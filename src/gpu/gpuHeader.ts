@@ -157,7 +157,25 @@ export default GObject.registerClass(
             return values.length > 0 ? values.join(' ') : '-%';
         }
 
+        updatePercentageStyleClasses(gpus: GpuInfo[] = this.getHeaderGpus()) {
+            const styleClass =
+                gpus.length > 1
+                    ? 'astra-monitor-header-value'
+                    : 'astra-monitor-header-percentage3';
+            let changed = false;
+            if(this.activityPercentage && this.activityPercentage.styleClass !== styleClass) {
+                this.activityPercentage.styleClass = styleClass;
+                changed = true;
+            }
+            if(this.memoryPercentage && this.memoryPercentage.styleClass !== styleClass) {
+                this.memoryPercentage.styleClass = styleClass;
+                changed = true;
+            }
+            if(changed) this.disableLabelEllipsize();
+        }
+
         addOrReorderIndicators() {
+            this.updatePercentageStyleClasses();
             const indicators = Utils.getIndicatorsOrder('gpu');
 
             let position = 0;
@@ -450,6 +468,7 @@ export default GObject.registerClass(
             if(!Config.get_boolean('gpu-header-activity-percentage')) return;
 
             const gpus = this.getHeaderGpus();
+            this.updatePercentageStyleClasses(gpus);
             if(gpus.length === 0 || !data) {
                 this.activityPercentage.text = '-%';
                 return;
@@ -593,6 +612,7 @@ export default GObject.registerClass(
             if(!Config.get_boolean('gpu-header-memory-percentage')) return;
 
             const gpus = this.getHeaderGpus();
+            this.updatePercentageStyleClasses(gpus);
             if(gpus.length === 0 || !data) {
                 this.memoryPercentage.text = '-%';
                 return;

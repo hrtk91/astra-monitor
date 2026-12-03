@@ -203,22 +203,34 @@ export default GObject.registerClass(
         /**
          * Header labels change text at runtime (e.g. '5.27 GB', '12% 0%'): with the
          * default END ellipsize the panel can keep an old, narrower allocation and
-         * show '5.27…'. Let every text label size to its full text instead.
+         * show '5.27…'. Let dynamic-width value labels size to their full text instead,
+         * while keeping END ellipsize on fixed min-width labels (percentage/frequency)
+         * so ClutterText honors CSS `text-align: right`.
          * Indicators live inside `this.box` (not direct children of `this`), so
          * walk `this.box` recursively rather than calling `this.get_children()`.
          */
         private disableSubtreeLabelEllipsize(actor: Clutter.Actor) {
             if(actor instanceof St.Label) {
                 const text = actor.clutterText;
+                const isValueLabel = actor.has_style_class_name('astra-monitor-header-value');
                 const none = Pango.EllipsizeMode.NONE as any;
-                text.ellipsize = none;
-                text.lineWrap = false;
-                // St re-applies the theme's ellipsize on style changes, so keep forcing NONE.
-                if(!(text as any)._amNoEllipsize) {
-                    (text as any)._amNoEllipsize = true;
-                    text.connect('notify::ellipsize', () => {
-                        if(text.ellipsize !== none) text.ellipsize = none;
-                    });
+                const end = Pango.EllipsizeMode.END as any;
+                if(isValueLabel) {
+                    text.ellipsize = none;
+                    text.lineWrap = false;
+                    // St re-applies the theme's ellipsize on style changes, so keep forcing NONE.
+                    if(!(text as any)._amNoEllipsize) {
+                        (text as any)._amNoEllipsize = true;
+                        text.connect('notify::ellipsize', () => {
+                            if(
+                                actor.has_style_class_name('astra-monitor-header-value') &&
+                                text.ellipsize !== none
+                            )
+                                text.ellipsize = none;
+                        });
+                    }
+                } else if((text as any)._amNoEllipsize && text.ellipsize !== end) {
+                    text.ellipsize = end;
                 }
                 return;
             }
