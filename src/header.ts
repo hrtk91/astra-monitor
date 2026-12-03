@@ -144,18 +144,24 @@ export default GObject.registerClass(
         }
 
         insert_child_above(child: any, sibling: any) {
-            if(this.box) this.box.insert_child_above(child, sibling);
-            else super.insert_child_above(child, sibling);
+            if(this.box) {
+                this.box.insert_child_above(child, sibling);
+                this.disableSubtreeLabelEllipsize(child);
+            } else super.insert_child_above(child, sibling);
         }
 
         insert_child_at_index(child: any, index: number) {
-            if(this.box) this.box.insert_child_at_index(child, index);
-            else super.insert_child_at_index(child, index);
+            if(this.box) {
+                this.box.insert_child_at_index(child, index);
+                this.disableSubtreeLabelEllipsize(child);
+            } else super.insert_child_at_index(child, index);
         }
 
         insert_child_below(child: any, sibling: any) {
-            if(this.box) this.box.insert_child_below(child, sibling);
-            else super.insert_child_below(child, sibling);
+            if(this.box) {
+                this.box.insert_child_below(child, sibling);
+                this.disableSubtreeLabelEllipsize(child);
+            } else super.insert_child_below(child, sibling);
         }
 
         remove_child(child: any) {
@@ -198,23 +204,31 @@ export default GObject.registerClass(
          * Header labels change text at runtime (e.g. '5.27 GB', '12% 0%'): with the
          * default END ellipsize the panel can keep an old, narrower allocation and
          * show '5.27…'. Let every text label size to its full text instead.
+         * Indicators live inside `this.box` (not direct children of `this`), so
+         * walk `this.box` recursively rather than calling `this.get_children()`.
          */
-        disableLabelEllipsize() {
-            for(const child of this.get_children()) {
-                if(child instanceof St.Label) {
-                    const text = child.clutterText;
-                    text.ellipsize = Pango.EllipsizeMode.NONE;
-                    text.lineWrap = false;
-                    // St re-applies the theme's ellipsize on style changes, so keep forcing NONE.
-                    if(!(text as any)._amNoEllipsize) {
-                        (text as any)._amNoEllipsize = true;
-                        text.connect('notify::ellipsize', () => {
-                            if(text.ellipsize !== Pango.EllipsizeMode.NONE)
-                                text.ellipsize = Pango.EllipsizeMode.NONE;
-                        });
-                    }
+        private disableSubtreeLabelEllipsize(actor: Clutter.Actor) {
+            if(actor instanceof St.Label) {
+                const text = actor.clutterText;
+                const none = Pango.EllipsizeMode.NONE as any;
+                text.ellipsize = none;
+                text.lineWrap = false;
+                // St re-applies the theme's ellipsize on style changes, so keep forcing NONE.
+                if(!(text as any)._amNoEllipsize) {
+                    (text as any)._amNoEllipsize = true;
+                    text.connect('notify::ellipsize', () => {
+                        if(text.ellipsize !== none) text.ellipsize = none;
+                    });
                 }
+                return;
             }
+            for(const child of actor.get_children()) {
+                this.disableSubtreeLabelEllipsize(child);
+            }
+        }
+
+        disableLabelEllipsize() {
+            if(this.box) this.disableSubtreeLabelEllipsize(this.box);
         }
 
         update() {
