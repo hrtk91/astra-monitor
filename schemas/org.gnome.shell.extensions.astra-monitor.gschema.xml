@@ -25,6 +25,10 @@
     <value nick="total-available" value="2"/>
     <value nick="active" value="3"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.astra-monitor.enum.memory-free-mode">
+    <value nick="free" value="0"/>
+    <value nick="available" value="1"/>
+  </enum>
   <enum id="org.gnome.shell.extensions.astra-monitor.enum.compact-mode-activation">
     <value nick="both" value="0"/>
     <value nick="click" value="1"/>
@@ -637,6 +641,11 @@
       <default>false</default>
       <summary>Memory Header Free Value</summary>
       <description>Show the free value on the header of the memory monitor</description>
+    </key>
+    <key name="memory-header-free-mode" enum="org.gnome.shell.extensions.astra-monitor.enum.memory-free-mode">
+      <default>'free'</default>
+      <summary>Memory Header Free Value Source</summary>
+      <description>Select whether the free value shows MemFree (free) or MemAvailable (available)</description>
     </key>
     <key name="memory-header-free-figures" type="i">
       <default>3</default>

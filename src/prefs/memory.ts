@@ -293,6 +293,18 @@ export default class Memory {
             'memory-header-free',
             freeSection
         );
+        const freeModeChoices = [
+            { value: 'free', text: _('Free (MemFree)') },
+            { value: 'available', text: _('Available (MemAvailable)') },
+        ];
+        PrefsUtils.addComboRow(
+            { title: _('Free Value Source'), tabs: 1 },
+            freeModeChoices,
+            'memory-header-free-mode',
+            freeSection,
+            'string',
+            'free'
+        );
         PrefsUtils.addSpinRow(
             { title: _('Free Value Max Number of Figures'), tabs: 1 },
             'memory-header-free-figures',

@@ -75,6 +75,7 @@ export default GObject.registerClass(
                 'changed::memory-indicators-order',
                 this.addOrReorderIndicators.bind(this)
             );
+            Config.connect(this, 'changed::memory-header-free-mode', this.update.bind(this));
         }
 
         get showConfig() {
@@ -221,15 +222,18 @@ export default GObject.registerClass(
                 }
 
                 if(freeThreshold > 0) {
-                    if(usage.free >= freeThreshold * 1000 * 1000) {
-                        if(alerts.has('memoryFree')) {
-                            alerts.delete('memoryFree');
-                            updateIconColor();
-                        }
-                    } else {
-                        if(!alerts.has('memoryFree')) {
-                            alerts.add('memoryFree');
-                            updateIconColor();
+                    const freeValue = this.getFreeValue(usage);
+                    if(!isNaN(freeValue)) {
+                        if(freeValue >= freeThreshold * 1000 * 1000) {
+                            if(alerts.has('memoryFree')) {
+                                alerts.delete('memoryFree');
+                                updateIconColor();
+                            }
+                        } else {
+                            if(!alerts.has('memoryFree')) {
+                                alerts.add('memoryFree');
+                                updateIconColor();
+                            }
                         }
                     }
                 }
@@ -364,6 +368,14 @@ export default GObject.registerClass(
             Utils.memoryMonitor.listen(this.free, 'memoryUsage', this.updateFree.bind(this));
         }
 
+        private getFreeValue(usage: any): number {
+            if(!usage) return NaN;
+            const mode = Config.get_string('memory-header-free-mode');
+            if(mode === 'available' && usage.available !== undefined && !isNaN(usage.available))
+                return usage.available;
+            return usage.free ?? NaN;
+        }
+
         updateFree() {
             if(!this.visible) return;
             if(!Config.get_boolean('memory-header-free')) return;
@@ -372,8 +384,9 @@ export default GObject.registerClass(
             const figures = Config.get_int('memory-header-free-figures');
 
             const usage = Utils.memoryMonitor.getCurrentValue('memoryUsage');
-            if(!usage || !usage.used || isNaN(usage.used)) this.free.text = '-';
-            else this.free.text = `${Utils.formatBytes(usage.free, unit as any, figures)}`;
+            const freeValue = this.getFreeValue(usage);
+            if(!usage || isNaN(freeValue)) this.free.text = '-';
+            else this.free.text = `${Utils.formatBytes(freeValue, unit as any, figures)}`;
         }
 
         update() {
@@ -439,8 +452,9 @@ export default GObject.registerClass(
                 if(Config.get_boolean('memory-header-tooltip-free')) {
                     const unit = Config.get_string('memory-unit');
                     const figures = Config.get_int('memory-header-free-figures');
-                    if(!usage || !usage.free || isNaN(usage.free)) values.push('-');
-                    else values.push(`${Utils.formatBytes(usage.free, unit as any, figures)}`);
+                    const freeValue = this.getFreeValue(usage);
+                    if(!usage || isNaN(freeValue)) values.push('-');
+                    else values.push(`${Utils.formatBytes(freeValue, unit as any, figures)}`);
                 }
 
                 if(values.length === 0) values.push('-');
